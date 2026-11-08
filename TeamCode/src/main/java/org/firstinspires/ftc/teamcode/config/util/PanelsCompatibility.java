@@ -7,7 +7,8 @@ import com.bylazar.panels.reflection.ClassFinder;
 import org.firstinspires.ftc.ftccommon.external.OnCreate;
 
 /** Prevents Panels' reflection scanner from loading EJML's desktop-only Swing classes. */
-public final class PanelsCompatibility {
+public final class
+PanelsCompatibility {
     private PanelsCompatibility() {
     }
 
