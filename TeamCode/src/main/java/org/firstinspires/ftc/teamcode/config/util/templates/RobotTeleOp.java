@@ -21,6 +21,7 @@ public abstract class RobotTeleOp extends OpMode {
     @Override
     public final void init_loop() {
         telemetry.addData("Alliance", robot.getAlliance());
+        telemetry.addData("starting_pos",robot.getFollower().pose());
         telemetry.update();
     }
 

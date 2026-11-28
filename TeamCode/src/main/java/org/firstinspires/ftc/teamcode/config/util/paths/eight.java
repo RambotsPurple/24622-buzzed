@@ -21,7 +21,7 @@ public class eight {
     public eight(Alliance alliance) {
         PoseFactory poseFactory = AlliancePoseFactory.forAlliance(alliance);
         start = poseFactory.of(56, 4, 90);
-        toBalls = poseFactory.of(9.4179, 12, 260);
+        toBalls = poseFactory.of(9.42, 10.0, 260);
         toBallsControl1 = poseFactory.of(36.8846, 33.4442, 0);
         toNextHiveStart =poseFactory.of(9.4179, 9.7852, 260);
         toNextHive = poseFactory.of(60.8039, 115.3922, 270);

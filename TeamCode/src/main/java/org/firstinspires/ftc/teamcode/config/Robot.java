@@ -54,7 +54,9 @@ public class Robot {
     private GamepadEx operator;
     private final PDController turnPD = new PDController(turnP, turnD);
     private final TelemetryManager panels;
+
     private  double targTelem =0.0;
+    public enum side{aud,oppAud };
 
     protected States state;
 
@@ -66,9 +68,12 @@ public class Robot {
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
+
         bulk();
 
+
         follower = Constants.create(hardwareMap);
+//        follower.localizer.reset();
         shooterSubsystem = new ShooterSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         transferSubsystem = new TransferSubsystem(hardwareMap);
@@ -90,7 +95,7 @@ public class Robot {
         // follower.setPose(new Pose(83,11,0)); //left side
 
         // Red SIDE \\
-        // follower.setPose(new Pose(56,130,0)); //Left side
+//         follower.setPose(new Pose(56,130,0)); //Left side
         //follower.setPose(new Pose(56,11,0));   //Right side
 
         setState(States.MANUAL);
@@ -215,6 +220,10 @@ public class Robot {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenActive(
                 new InstantCommand(() -> follower.setPose(follower.pose().withHeading(0))));
 
+        driver.getGamepadButton(GamepadKeys.Button.A).whenActive(
+                new InstantCommand(() -> intakeSubsystem.run(-.2)
+                ));
+
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenActive(
                 new InstantCommand(() -> setState(States.LOCKED)),
                 new InstantCommand(() -> setState(States.MANUAL))
@@ -235,6 +244,9 @@ public class Robot {
         telemetry.addData("Shooter RPM (actual / target)", "%.0f / %.0f",
                 shooterSubsystem.getVelocity(), shooterSubsystem.getTarget());
         telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
+        telemetry.addData("intake schedule", intakeSubsystem.getCurrentCommand());
+        telemetry.addData("transger schedule", transferSubsystem.getCurrentCommand());
+
         loopTimer.reset();
         panels.update(telemetry);
         telemetry.update();
