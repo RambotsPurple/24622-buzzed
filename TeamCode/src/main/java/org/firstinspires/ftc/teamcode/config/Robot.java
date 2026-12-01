@@ -34,6 +34,7 @@ import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
 import org.firstinspires.ftc.teamcode.config.util.enums.States;
 import java.util.List;
 
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 @Configurable
 public class Robot {
@@ -56,7 +57,8 @@ public class Robot {
     private final TelemetryManager panels;
 
     private  double targTelem =0.0;
-    public enum side{aud,oppAud };
+    private enum modes{auto,tele };
+    private modes mode;
 
     protected States state;
 
@@ -68,6 +70,7 @@ public class Robot {
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
+        mode = modes.auto;
 
         bulk();
 
@@ -87,6 +90,7 @@ public class Robot {
         this(hardwareMap, alliance, telemetry);
         this.driver = new GamepadEx(driver);
         this.operator = new GamepadEx(operator);
+        this.mode = modes.tele;
 
         // IN HOUSE SCRIMMAGE START POSES IF AUTO IS CRAP
 
@@ -130,6 +134,8 @@ public class Robot {
         scheduler.run();
         updateTelemetry();
     }
+
+
     // adding a auto lock with odom,later will introduce LL EKF fusion
     public void drive(){
 
@@ -244,9 +250,12 @@ public class Robot {
         telemetry.addData("Shooter RPM (actual / target)", "%.0f / %.0f",
                 shooterSubsystem.getVelocity(), shooterSubsystem.getTarget());
         telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
-        telemetry.addData("intake schedule", intakeSubsystem.getCurrentCommand());
-        telemetry.addData("transger schedule", transferSubsystem.getCurrentCommand());
+        telemetry.addData("intake schedule status: ", intakeSubsystem.getCurrentCommand() != null?"On":"off");
+        telemetry.addData("transfer schedule status: ", transferSubsystem.getCurrentCommand() != null?"On":"off");
 
+        if(mode == modes.auto){
+            telemetry.addData("Path running", follower.currentPath().toString());
+        }
         loopTimer.reset();
         panels.update(telemetry);
         telemetry.update();
