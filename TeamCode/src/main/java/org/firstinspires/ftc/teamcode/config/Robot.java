@@ -71,9 +71,7 @@ public class Robot {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
         mode = modes.auto;
-
         bulk();
-
 
         follower = Constants.create(hardwareMap);
 //        follower.localizer.reset();
@@ -237,21 +235,36 @@ public class Robot {
 
 
     }
-
-
-    public void updateTelemetry() {
+    public void panelsTelem(){
         panels.addData("heading", Math.toDegrees(follower.pose().heading()));
         panels.addData("target", targTelem);
+    }
+
+    public void hubTelem(){
+        telemetry.addLine("--------------------DriveTrain--------------------");
+        telemetry.addData("target", targTelem);
         telemetry.addData("target", targTelem);
         telemetry.addData("Alliance", alliance);
         telemetry.addData("x", follower.pose().x());
         telemetry.addData("y", follower.pose().y());
         telemetry.addData("heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addLine("--------------------Subsystem--------------------");
         telemetry.addData("Shooter RPM (actual / target)", "%.0f / %.0f",
                 shooterSubsystem.getVelocity(), shooterSubsystem.getTarget());
-        telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
         telemetry.addData("intake schedule status: ", intakeSubsystem.getCurrentCommand() != null?"On":"off");
         telemetry.addData("transfer schedule status: ", transferSubsystem.getCurrentCommand() != null?"On":"off");
+        telemetry.addLine("--------------------Electrical and Timing--------------------");
+        telemetry.addData("Fly-wheel-Amperage", "%.2f A",shooterSubsystem.getAmperage());
+        telemetry.addData("Transfer-Amperage", "%.2f A",transferSubsystem.getAmperage());
+        telemetry.addData("Intake-Amperage", "%.2f A",intakeSubsystem.getAmperage());
+        telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
+
+    }
+
+
+    public void updateTelemetry() {
+        hubTelem();
+        panelsTelem();
 
         if(mode == modes.auto){
             telemetry.addData("Path running", follower.currentPath().toString());

@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 public class IntakeSubsystem extends SubsystemBase {
     private final DcMotorEx intake;
 
@@ -16,6 +18,9 @@ public class IntakeSubsystem extends SubsystemBase {
 
     public void run(double power) {
         intake.setPower(power);
+    }
+    public double getAmperage(){
+        return intake.getCurrent(CurrentUnit.AMPS);
     }
 
     public void stop() {
