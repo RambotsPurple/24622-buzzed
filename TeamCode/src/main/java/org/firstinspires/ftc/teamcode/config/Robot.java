@@ -98,7 +98,7 @@ public class Robot {
 
         // Red SIDE \\
 //         follower.setPose(new Pose(56,130,0)); //Left side
-        //follower.setPose(new Pose(56,11,0));   //Right side
+        follower.setPose(new Pose(56,11,0));   //Right side
 
         setState(States.MANUAL);
     }
@@ -147,20 +147,23 @@ public class Robot {
                 follower.pose().heading()));
         follower.update();
     }
+
     public double turnTo(){
         turnPD.setP(turnP);
         turnPD.setD(turnD);
+        //fetch odoedemtry
         double targ;
         double heading = Math.toDegrees(follower.pose().heading());
         double x = follower.pose().x() ;
         double y = follower.pose().y();
         boolean middleOver = y>71;
+        //error away from the hive
         double eX =0;
         double eY=0;
 
-        // math logic basic trig lit pythag
-        if(middleOver){
 
+        if(middleOver){ // handle cases when the robot crosses the field
+            //Audiance side
             if(alliance.equals(Alliance.BLUE)){
                 eX = constants.BlueLeft[0] - x;
                 eY = constants.BlueLeft[1] - y;
@@ -169,7 +172,7 @@ public class Robot {
                 eY = constants.redLeft[1] - y;
             }
         }else{
-
+            //Opp Audiance side
             if(alliance.equals(Alliance.BLUE)){
                 eX = constants.BlueRight[0] - x;
                 eY = constants.BlueRight[1] - y;
@@ -177,14 +180,14 @@ public class Robot {
                 eX = constants.redRight[0] - x;
                 eY = constants.redRight[1] - y;
             }
-        }//end of if/else
+        }//end of opp audiance
         targ = Math.toDegrees(Math.atan2(eY,eX));
-        targ = (targ < 0)? targ +360: targ; //this line looks very weird IK
+        targ = (targ < 0)? targ +360: targ; //normalize targeting angle
         targTelem = targ;
-        // will need to tune
-        if((heading > targ+1) || (heading < targ-1)){
+
+        if((heading > targ+1) || (heading < targ-1)){ // +/- 1 degree target tolerence
             double power = turnPD.calculate(heading, targ);
-            return Range.clip(power, -1.0, 1.0);
+            return Range.clip(power, -1.0, 1.0);// limit power to avoid edge cases
         }//end of if
 
         return 0;
@@ -211,10 +214,10 @@ public class Robot {
                 .whenInactive(new OutputCommandGroup(intakeSubsystem, transferSubsystem, 0));
 
         operator.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
-                new SetShooterVelocityCommand(shooterSubsystem, 2900),
+                new SetShooterVelocityCommand(shooterSubsystem, 2800),
                 new SetShooterVelocityCommand(shooterSubsystem, 0));
         operator.getGamepadButton(GamepadKeys.Button.B).toggleWhenActive(
-                new SetShooterVelocityCommand(shooterSubsystem, 2650),
+                new SetShooterVelocityCommand(shooterSubsystem, 2600),
                 new SetShooterVelocityCommand(shooterSubsystem, 0));
         // idle speed
         operator.getGamepadButton(GamepadKeys.Button.X).toggleWhenActive(
@@ -262,7 +265,7 @@ public class Robot {
     }
 
 
-    public void updateTelemetry() {
+    public void   updateTelemetry() {
         hubTelem();
         panelsTelem();
 

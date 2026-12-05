@@ -7,11 +7,11 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 
 public class constants {
-    public static final double[] redRight= new double[]{58,58};
-    public static final double[] redLeft= new double[]{58,84};
-    public static final double[] BlueRight= new double[]{84,58};
-    public static final double[] BlueLeft= new double[]{84,84};
-    public static final PIDFCoefficients flyWheelPIDF = new PIDFCoefficients(0.0009, 0, 0, .0003050);
+    public static final double[] redRight= new double[]{57,55};
+    public static final double[] redLeft= new double[]{57,90};
+    public static final double[] BlueRight= new double[]{84,55};
+    public static final double[] BlueLeft= new double[]{84,90};
+    public static final PIDFCoefficients flyWheelPIDF = new PIDFCoefficients(0.005  , 0, 0, .0003000);
 
 }
 

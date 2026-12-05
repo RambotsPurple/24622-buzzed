@@ -3,22 +3,31 @@ package org.firstinspires.ftc.teamcode.config.util.templates;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.util.Timing;
+
 import org.firstinspires.ftc.teamcode.config.Robot;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
-
+import java.util.concurrent.TimeUnit;
 /** One follower update and one scheduler run per active loop, for either alliance. */
 public abstract class PedroAuto extends CommandOpMode {
     protected Robot robot;
     private Command routine;
 
+
     protected abstract Alliance alliance();
     protected abstract Command createRoutine();
 
+
+
+
+
     @Override
-    public final void initialize() {
+    public void initialize() {
         reset();
         robot = new Robot(hardwareMap, alliance(), telemetry);
         routine = createRoutine();
+
+
     }
 
     @Override
@@ -39,8 +48,9 @@ public abstract class PedroAuto extends CommandOpMode {
     public final void run() {
         robot.bulk();
         robot.getFollower().update();
-        super.run();
         robot.updateTelemetry();
+        super.run();
+
     }
 
     @Override

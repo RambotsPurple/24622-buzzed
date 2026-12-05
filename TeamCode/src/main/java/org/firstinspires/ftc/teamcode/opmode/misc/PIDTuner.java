@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
+import org.firstinspires.ftc.teamcode.config.Subsystem.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.TransferSubsystem;
 
@@ -26,7 +27,7 @@ public class PIDTuner extends LinearOpMode {
     private static final double TICKS_PER_REV = 28.0;
 
     // ---------- Targets ----------
-    private static final double DEFAULT_RPM = 2650;
+    private static final double DEFAULT_RPM = 2600;
     private static final double RPM_STEP = 100.0;
     private static final double MAX_TARGET_RPM = 6000.0;
 
@@ -50,6 +51,7 @@ public class PIDTuner extends LinearOpMode {
 
     private IntakeSubsystem intake;
     private TransferSubsystem transfer;
+    public DriveSubsystem s;
 
     @Override
     public void runOpMode() {
@@ -58,6 +60,7 @@ public class PIDTuner extends LinearOpMode {
         DcMotorEx motor = hardwareMap.get(
                 DcMotorEx.class, MOTOR_NAME
         );
+        s = new DriveSubsystem(hardwareMap);
 
         motor.setDirection(DcMotor.Direction.REVERSE);
         motor.setZeroPowerBehavior(
@@ -300,6 +303,8 @@ public class PIDTuner extends LinearOpMode {
                 }
 
                 motor.setPower(motorPower);
+                s.drive(-gamepad1.left_stick_x, gamepad1.left_stick_y,gamepad1.right_stick_x);
+
 
                 // ---------- Intake / transfer ----------
                 intake.run(0);
