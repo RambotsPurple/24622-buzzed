@@ -115,6 +115,7 @@ public class Robot {
         return alliance;
     }
 
+
     public void bulk() {
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
@@ -198,7 +199,7 @@ public class Robot {
     public void tele() {
 
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0)
-                .whenActive(new IntakeCommand(intakeSubsystem, 1))
+                .whenActive(new IntakeCommand(intakeSubsystem,.65))
                 .whenInactive(new IntakeCommand(intakeSubsystem, 0));
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0)
                 .whenActive(new IntakeCommand(intakeSubsystem, -1))

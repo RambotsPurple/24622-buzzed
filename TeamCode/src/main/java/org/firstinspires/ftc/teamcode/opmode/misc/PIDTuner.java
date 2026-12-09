@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.opmode.misc;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.config.Subsystem.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.TransferSubsystem;
 
+import java.util.List;
 import java.util.Locale;
 
 @TeleOp(name = "Flywheel PIDF Tuner", group = "Tuning")
@@ -25,6 +27,8 @@ public class PIDTuner extends LinearOpMode {
     // ---------- Hardware ----------
     private static final String MOTOR_NAME = "s";
     private static final double TICKS_PER_REV = 28.0;
+    private List<LynxModule> allHubs;
+
 
     // ---------- Targets ----------
     private static final double DEFAULT_RPM = 2600;
@@ -32,7 +36,7 @@ public class PIDTuner extends LinearOpMode {
     private static final double MAX_TARGET_RPM = 6000.0;
 
     // ---------- Telemetry ----------
-    private static final double GRAPH_INTERVAL = 0.05; // 20 Hz
+    private static final double GRAPH_INTERVAL = 0.0000001;
     private static final double READY_TOLERANCE = 75.0;
 
     // ---------- Tuning ----------
@@ -74,6 +78,14 @@ public class PIDTuner extends LinearOpMode {
 
         intake.run(0);
         transfer.setPower(0);
+        allHubs = hardwareMap.getAll(LynxModule.class);
+
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
+
+
 
         // ---------- Panels ----------
         TelemetryManager panels =
@@ -444,7 +456,9 @@ public class PIDTuner extends LinearOpMode {
                     panels.update(telemetry);
                     graphTimer.reset();
                 }
-
+                for (LynxModule hub : allHubs) {
+                    hub.clearBulkCache();
+                }
                 idle();
             }
         } finally {
