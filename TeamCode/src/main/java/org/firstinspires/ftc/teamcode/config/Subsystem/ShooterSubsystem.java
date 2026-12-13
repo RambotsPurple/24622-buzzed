@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.config.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -14,14 +16,20 @@ public class ShooterSubsystem extends SubsystemBase {
 
     // Motor RPM; matches the 28 ticks/revolution used in rpmIncra.
     public static final double TICKS_PER_REV = 28.0;
-    private double volts;
     private double target;
+    private VoltageSensor voltSensor;
+    private volatile double volts;
+    private ElapsedTime voltageTimer = new ElapsedTime();
+
+    private boolean powThresh = false;
     private final DcMotorEx shooter1;
     // Tune these gains for RPM feedback and a normalized power output.
     private  PIDFController pidf = new PIDFController(constants.flyWheelPIDF);
     private boolean velocityControl = true;
     public ShooterSubsystem(HardwareMap hw) {
         shooter1 = hw.get(DcMotorEx.class, "s");
+        voltSensor  = hw.voltageSensor.iterator().next();
+        volts = voltSensor.getVoltage();
 
         // Orientation for shooter
         shooter1.setDirection(DcMotor.Direction.REVERSE);
@@ -49,6 +57,12 @@ public class ShooterSubsystem extends SubsystemBase {
             shooter1.setPower(0);
         }
     }
+    public double volCheck(){
+        return volts;
+    }
+    public boolean thresh(){
+        return powThresh;
+    }
     public double getAmperage(){
         return shooter1.getCurrent(CurrentUnit.AMPS);
     }
@@ -60,10 +74,20 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
+        if (voltageTimer.milliseconds() >= 200) {
+            volts = voltSensor.getVoltage();
+            voltageTimer.reset();
+        }
+
+        //if(!powThresh && 12.5>=volts){
+        //    pidf.setF(constants.flyWheelPIDF.f*12.9/volts);
+        //    powThresh = true;
+        //}
         if (!velocityControl) {
             return;
         }
         if (target <= 0) {
+            powThresh = false;
             pidf.reset();
             shooter1.setPower(0);
             return;

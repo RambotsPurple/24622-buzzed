@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.controller.PDController;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -93,12 +94,12 @@ public class Robot {
         // IN HOUSE SCRIMMAGE START POSES IF AUTO IS CRAP
 
         // BLUE SIDE \\
-        // follower.setPose(new Pose(83,130,0)); //right side
-        // follower.setPose(new Pose(83,11,0)); //left side
+        // follower.setPose(new Pose(83,130,180)); //right side
+        // follower.setPose(new Pose(83,11,0)); //left side;left
 
         // Red SIDE \\
 //         follower.setPose(new Pose(56,130,0)); //Left side
-        follower.setPose(new Pose(56,11,0));   //Right side
+//        follower.setPose(new Pose(56,11,0));   //Right side
 
         setState(States.MANUAL);
     }
@@ -165,22 +166,22 @@ public class Robot {
 
         if(middleOver){ // handle cases when the robot crosses the field
             //Audiance side
-            if(alliance.equals(Alliance.BLUE)){
-                eX = constants.BlueLeft[0] - x;
-                eY = constants.BlueLeft[1] - y;
-            }else{
+            //if(!alliance.equals(Alliance.BLUE)){
+            //    eX = constants.BlueLeft[0] - x;
+            //    eY = constants.BlueLeft[1] - y;
+            //}else{
                 eX = constants.redLeft[0] - x;
                 eY = constants.redLeft[1] - y;
-            }
+            //}
         }else{
             //Opp Audiance side
-            if(alliance.equals(Alliance.BLUE)){
-                eX = constants.BlueRight[0] - x;
-                eY = constants.BlueRight[1] - y;
-            }else{
+            //if(alliance.equals(Alliance.BLUE)){
+            //    eX = constants.BlueRight[0] - x;
+            //    eY = constants.BlueRight[1] - y;
+            //}else{
                 eX = constants.redRight[0] - x;
                 eY = constants.redRight[1] - y;
-            }
+            //}
         }//end of opp audiance
         targ = Math.toDegrees(Math.atan2(eY,eX));
         targ = (targ < 0)? targ +360: targ; //normalize targeting angle
@@ -199,7 +200,7 @@ public class Robot {
     public void tele() {
 
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0)
-                .whenActive(new IntakeCommand(intakeSubsystem,.65))
+                .whenActive(new IntakeCommand(intakeSubsystem,1))
                 .whenInactive(new IntakeCommand(intakeSubsystem, 0));
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0)
                 .whenActive(new IntakeCommand(intakeSubsystem, -1))
@@ -215,7 +216,7 @@ public class Robot {
                 .whenInactive(new OutputCommandGroup(intakeSubsystem, transferSubsystem, 0));
 
         operator.getGamepadButton(GamepadKeys.Button.A).toggleWhenActive(
-                new SetShooterVelocityCommand(shooterSubsystem, 2800),
+                new SetShooterVelocityCommand(shooterSubsystem, 2550),
                 new SetShooterVelocityCommand(shooterSubsystem, 0));
         operator.getGamepadButton(GamepadKeys.Button.B).toggleWhenActive(
                 new SetShooterVelocityCommand(shooterSubsystem, 2600),
@@ -227,6 +228,23 @@ public class Robot {
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenActive(
                 new InstantCommand(() -> follower.setPose(follower.pose().withHeading(0))));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenActive(
+                alliance  == Alliance.BLUE?
+                        new ParallelCommandGroup(
+                                new InstantCommand(() -> follower.setPose(follower.pose().withHeading(0))),
+                                new InstantCommand(() -> follower.setPose(follower.pose().withX(137))),
+                                new InstantCommand(() -> follower.setPose(follower.pose().withY(8.17)))
+                        ): new ParallelCommandGroup(
+                        new InstantCommand(() -> follower.setPose(follower.pose().withHeading(0))),
+                        new InstantCommand(() -> follower.setPose(follower.pose().withX(8.17))),
+                        new InstantCommand(() -> follower.setPose(follower.pose().withY(8.17))
+                        )
+                )
+        );
+
+
+
+
 
         driver.getGamepadButton(GamepadKeys.Button.A).whenActive(
                 new InstantCommand(() -> intakeSubsystem.run(-.2)
@@ -257,10 +275,13 @@ public class Robot {
                 shooterSubsystem.getVelocity(), shooterSubsystem.getTarget());
         telemetry.addData("intake schedule status: ", intakeSubsystem.getCurrentCommand() != null?"On":"off");
         telemetry.addData("transfer schedule status: ", transferSubsystem.getCurrentCommand() != null?"On":"off");
-        telemetry.addLine("--------------------Electrical and Timing--------------------");
-        telemetry.addData("Fly-wheel-Amperage", "%.2f A",shooterSubsystem.getAmperage());
-        telemetry.addData("Transfer-Amperage", "%.2f A",transferSubsystem.getAmperage());
-        telemetry.addData("Intake-Amperage", "%.2f A",intakeSubsystem.getAmperage());
+        //telemetry.addLine("--------------------Electrical and Timing--------------------");
+        //telemetry.addData("Fly-wheel-Amperage", "%.2f A",shooterSubsystem.getAmperage());
+        //telemetry.addData("Transfer-Amperage", "%.2f A",transferSubsystem.getAmperage());
+        ////telemetry.addData("Intake-Amperage", "%.2f A",intakeSubsystem.getAmperage());
+        //telemetry.addData("flywheel-volts", "%.2f A",shooterSubsystem.volCheck());
+        //telemetry.addData("thresh?: " ,shooterSubsystem.thresh());
+
         telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
 
     }

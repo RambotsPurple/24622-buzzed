@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.templateAutos;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.LambdaCommand;
@@ -23,14 +24,14 @@ public abstract class FourPieceAuto extends PedroAuto {
         robot.getFollower().setPose(path.startPose());
         return new SequentialCommandGroup(
                 new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
-                        robot.transferSubsystem, 2550),//shoot intial preload
+                        robot.transferSubsystem, 2675),//shoot intial preload
                 new FollowPathCommand(robot.getFollower(), path.toBalls()),
                 new IntakeCommand(robot.intakeSubsystem, 1),
                 new WaitCommand(1500),
                 new IntakeCommand(robot.intakeSubsystem, 0),
-                new FollowPathCommand(robot.getFollower(), path.toNextHive()),
-                new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
-                        robot.transferSubsystem, 2550),//shoot on opposite side
+           //0     new FollowPathCommand(robot.getFollower(), path.toNextHive()),
+           //     new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
+           //             robot.transferSubsystem, 2550),//shoot on opposite side
                 new FollowPathCommand(robot.getFollower(), path.toPark())
         );
     }

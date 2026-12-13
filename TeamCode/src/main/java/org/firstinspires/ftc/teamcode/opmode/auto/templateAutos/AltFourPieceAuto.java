@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.templateAutos;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.teamcode.config.util.templates.PedroAuto;
 import org.firstinspires.ftc.teamcode.config.util.paths.eightAlt;
 public abstract class AltFourPieceAuto extends PedroAuto{
     @Override
+
     protected final Command createRoutine(){
         eightAlt path  = new eightAlt(alliance());
         robot.getFollower().setPose(path.startPose());

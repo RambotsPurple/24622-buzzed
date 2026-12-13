@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.config.Subsystem.TransferSubsystem;
 
 /** Spin up, feed for a fixed interval, then stop all shooting mechanisms. */
 public class ShootSequence extends SequentialCommandGroup {
-    private static final long SPIN_UP_MS = 3000;
-    private static final long FEED_MS = 1500;
+    private static final long SPIN_UP_MS = 1500;
+    private static final long FEED_MS = 1000;
 
     public ShootSequence(ShooterSubsystem shooter, IntakeSubsystem intake,
                          TransferSubsystem transfer, double rpm) {

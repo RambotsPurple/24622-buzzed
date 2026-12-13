@@ -48,8 +48,9 @@ public abstract class PedroAuto extends CommandOpMode {
     public final void run() {
         robot.bulk();
         robot.getFollower().update();
-        robot.updateTelemetry();
         super.run();
+        //robot.updateTelemetry();
+
 
     }
 

@@ -15,9 +15,9 @@ public abstract class OppositeAudienceAuto extends PedroAuto{
         eightAlt path  = new eightAlt(alliance());
         robot.getFollower().setPose(path.startPose());
         return new SequentialCommandGroup(
-                new WaitCommand(10000),
+                new WaitCommand(8000),
                 new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
-                        robot.transferSubsystem, 2600),
+                        robot.transferSubsystem, 2580),
                 new WaitCommand(1000),
                 new FollowPathCommand(robot.getFollower(), path.park())
         );
