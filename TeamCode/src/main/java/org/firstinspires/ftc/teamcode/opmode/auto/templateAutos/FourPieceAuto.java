@@ -23,6 +23,7 @@ public abstract class FourPieceAuto extends PedroAuto {
         eight path = new eight(alliance());
         robot.getFollower().setPose(path.startPose());
         return new SequentialCommandGroup(
+
                 new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
                         robot.transferSubsystem, 2675),//shoot intial preload
                 new FollowPathCommand(robot.getFollower(), path.toBalls()),
@@ -33,6 +34,7 @@ public abstract class FourPieceAuto extends PedroAuto {
            //     new ShootSequence(robot.shooterSubsystem, robot.intakeSubsystem,
            //             robot.transferSubsystem, 2550),//shoot on opposite side
                 new FollowPathCommand(robot.getFollower(), path.toPark())
+
         );
     }
 

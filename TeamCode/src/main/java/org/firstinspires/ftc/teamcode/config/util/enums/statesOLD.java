@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.config.util.enums;
 
-public enum States {
+public enum statesOLD {
     LOCKED,
-    MANUAL
+    MANUAL,
+
 
 }

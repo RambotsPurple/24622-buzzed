@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.config.util.paths;
+package org.firstinspires.ftc.teamcode.config.util.tools;
 
 import com.pedropathing.api.PoseFactory;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;

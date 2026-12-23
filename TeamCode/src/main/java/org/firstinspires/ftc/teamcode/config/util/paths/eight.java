@@ -5,6 +5,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
+import org.firstinspires.ftc.teamcode.config.util.tools.AlliancePoseFactory;
 
 /** Shared eight route; blue mirrors the red poses and headings. */
 public class eight {

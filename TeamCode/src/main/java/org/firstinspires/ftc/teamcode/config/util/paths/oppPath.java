@@ -5,7 +5,9 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
-public class eightAlt {
+import org.firstinspires.ftc.teamcode.config.util.tools.AlliancePoseFactory;
+
+public class oppPath {
     private final Pose start;          // next to the hive
     private final Pose toStart;        // original start position
     private final Pose toStartControl1;
@@ -18,7 +20,7 @@ public class eightAlt {
     private final Pose toPark;
     private final Pose parkControl1;
 
-    public eightAlt(Alliance alliance) {
+    public oppPath(Alliance alliance) {
         PoseFactory poseFactory = AlliancePoseFactory.forAlliance(alliance);
 
         start = poseFactory.of(61.4383, 131.5, 270);

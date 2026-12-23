@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode.config;
 
-import android.widget.Switch;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -18,7 +15,6 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.controller.PDController;
-import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -30,12 +26,11 @@ import org.firstinspires.ftc.teamcode.config.Subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.config.pedro.Constants;
-import org.firstinspires.ftc.teamcode.config.util.constants;
+import org.firstinspires.ftc.teamcode.config.util.telemetryManager;
+import org.firstinspires.ftc.teamcode.config.util.tools.constants;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
-import org.firstinspires.ftc.teamcode.config.util.enums.States;
+import org.firstinspires.ftc.teamcode.config.util.enums.statesOLD;
 import java.util.List;
-
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 @Configurable
 public class Robot {
@@ -49,40 +44,35 @@ public class Robot {
     private final Follower follower;
     private final Alliance alliance;
     private final List<LynxModule> allHubs;
-    private final Telemetry telemetry;
-    private final ElapsedTime loopTimer = new ElapsedTime();
+
+    private telemetryManager telemetryManager;
     private final CommandScheduler scheduler = CommandScheduler.getInstance();
     private GamepadEx driver;
     private GamepadEx operator;
     private final PDController turnPD = new PDController(turnP, turnD);
-    private final TelemetryManager panels;
-
     private  double targTelem =0.0;
-    private enum modes{auto,tele };
+    private enum modes{auto,tele};
     private modes mode;
-
-    protected States state;
+    protected statesOLD state;
 
 
     public Robot(HardwareMap hardwareMap, Alliance alliance, Telemetry telemetry) {
         this.alliance = alliance;
-        this.telemetry = telemetry;
+        mode = modes.auto;
         allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
-        mode = modes.auto;
+
         bulk();
 
+        telemetryManager = new telemetryManager(telemetry);
         follower = Constants.create(hardwareMap);
-//        follower.localizer.reset();
         shooterSubsystem = new ShooterSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         transferSubsystem = new TransferSubsystem(hardwareMap);
         scheduler.registerSubsystem(shooterSubsystem, intakeSubsystem, transferSubsystem);
-         panels = PanelsTelemetry.INSTANCE.getTelemetry();
     }
-
     public Robot(HardwareMap hardwareMap, Alliance alliance, Gamepad driver,
                  Gamepad operator, Telemetry telemetry) {
 
@@ -91,23 +81,11 @@ public class Robot {
         this.operator = new GamepadEx(operator);
         this.mode = modes.tele;
 
-        // IN HOUSE SCRIMMAGE START POSES IF AUTO IS CRAP
-
-        // BLUE SIDE \\
-        // follower.setPose(new Pose(83,130,180)); //right side
-        // follower.setPose(new Pose(83,11,0)); //left side;left
-
-        // Red SIDE \\
-//         follower.setPose(new Pose(56,130,0)); //Left side
-//        follower.setPose(new Pose(56,11,0));   //Right side
-
-        setState(States.MANUAL);
+        setState(statesOLD.MANUAL);
     }
-
-    private void setState(States states) {
+    private void setState(statesOLD states) {
         this.state = states;
     }
-
     public Follower getFollower() {
         return follower;
     }
@@ -116,25 +94,21 @@ public class Robot {
         return alliance;
     }
 
-
     public void bulk() {
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
     }
-
-    public void tStart() {
-        loopTimer.reset();
-    }
+    public void tStart() {telemetryManager.getLoopTimer().reset();}
 
     /** Teleop owns its scheduler loop; autonomous uses CommandOpMode's scheduler. */
     public void tPeriodic() {
         bulk();
         drive();
         scheduler.run();
-        updateTelemetry();
-    }
-
+        telemetryManager.updateTelemetry(targTelem,alliance,follower.pose().x(),
+                follower.pose().y(), follower.pose().heading(), shooterSubsystem.getVelocity(),  shooterSubsystem.getTarget());
+    }//end of tPeriodic
 
     // adding a auto lock with odom,later will introduce LL EKF fusion
     public void drive(){
@@ -194,9 +168,6 @@ public class Robot {
 
         return 0;
     }
-
-
-    /** Bind once during teleop initialization. */
     public void tele() {
 
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0)
@@ -251,53 +222,13 @@ public class Robot {
                 ));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenActive(
-                new InstantCommand(() -> setState(States.LOCKED)),
-                new InstantCommand(() -> setState(States.MANUAL))
+                new InstantCommand(() -> setState(statesOLD.LOCKED)),
+                new InstantCommand(() -> setState(statesOLD.MANUAL))
         );
 
 
     }
-    public void panelsTelem(){
-        panels.addData("heading", Math.toDegrees(follower.pose().heading()));
-        panels.addData("target", targTelem);
-    }
 
-    public void hubTelem(){
-        telemetry.addLine("--------------------DriveTrain--------------------");
-        telemetry.addData("target", targTelem);
-        telemetry.addData("target", targTelem);
-        telemetry.addData("Alliance", alliance);
-        telemetry.addData("x", follower.pose().x());
-        telemetry.addData("y", follower.pose().y());
-        telemetry.addData("heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addLine("--------------------Subsystem--------------------");
-        telemetry.addData("Shooter RPM (actual / target)", "%.0f / %.0f",
-                shooterSubsystem.getVelocity(), shooterSubsystem.getTarget());
-        telemetry.addData("intake schedule status: ", intakeSubsystem.getCurrentCommand() != null?"On":"off");
-        telemetry.addData("transfer schedule status: ", transferSubsystem.getCurrentCommand() != null?"On":"off");
-        //telemetry.addLine("--------------------Electrical and Timing--------------------");
-        //telemetry.addData("Fly-wheel-Amperage", "%.2f A",shooterSubsystem.getAmperage());
-        //telemetry.addData("Transfer-Amperage", "%.2f A",transferSubsystem.getAmperage());
-        ////telemetry.addData("Intake-Amperage", "%.2f A",intakeSubsystem.getAmperage());
-        //telemetry.addData("flywheel-volts", "%.2f A",shooterSubsystem.volCheck());
-        //telemetry.addData("thresh?: " ,shooterSubsystem.thresh());
-
-        telemetry.addData("Loop (ms)", "%.1f", loopTimer.milliseconds());
-
-    }
-
-
-    public void   updateTelemetry() {
-        hubTelem();
-        panelsTelem();
-
-        if(mode == modes.auto){
-            telemetry.addData("Path running", follower.currentPath().toString());
-        }
-        loopTimer.reset();
-        panels.update(telemetry);
-        telemetry.update();
-    }
 
     /** Call after cancelling commands so interrupted commands cannot restart motors. */
     public void stop() {

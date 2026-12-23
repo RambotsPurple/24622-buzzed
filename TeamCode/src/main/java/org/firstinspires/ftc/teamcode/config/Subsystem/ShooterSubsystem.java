@@ -10,7 +10,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.config.util.constants;
+import org.firstinspires.ftc.teamcode.config.util.tools.constants;
 
 public class ShooterSubsystem extends SubsystemBase {
 
@@ -26,6 +26,10 @@ public class ShooterSubsystem extends SubsystemBase {
     // Tune these gains for RPM feedback and a normalized power output.
     private  PIDFController pidf = new PIDFController(constants.flyWheelPIDF);
     private boolean velocityControl = true;
+    private double momentPow;
+    private ElapsedTime powerTimer;
+    private double lastTicks;
+
     public ShooterSubsystem(HardwareMap hw) {
         shooter1 = hw.get(DcMotorEx.class, "s");
         voltSensor  = hw.voltageSensor.iterator().next();
@@ -69,12 +73,16 @@ public class ShooterSubsystem extends SubsystemBase {
 
 
     public double getVelocity() {
-        return shooter1.getVelocity() * 60.0 / TICKS_PER_REV;
+        double currentTicks = shooter1.getTargetPosition();
+        long dt = powerTimer.nanoseconds();
+        double vel =(dt > 0) ?((currentTicks - lastTicks) / dt)* (60.0 / TICKS_PER_REV): 0.0;
+        lastTicks = currentTicks;
+        return vel;
     }
 
     @Override
     public void periodic() {
-        if (voltageTimer.milliseconds() >= 200) {
+        if (voltageTimer.nanoseconds() >= 2e+8) {
             volts = voltSensor.getVoltage();
             voltageTimer.reset();
         }
@@ -90,10 +98,12 @@ public class ShooterSubsystem extends SubsystemBase {
             powThresh = false;
             pidf.reset();
             shooter1.setPower(0);
+            powerTimer.reset();
             return;
         }
         double power = pidf.calculate(getVelocity(), target);
         shooter1.setPower(Range.clip(power, 0.0, 1.0));
+        powerTimer.reset();
     }
 
     public double getTarget() {

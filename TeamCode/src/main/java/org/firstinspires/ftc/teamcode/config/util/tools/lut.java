@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.config.util;
+package org.firstinspires.ftc.teamcode.config.util.tools;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
 public class lut {
