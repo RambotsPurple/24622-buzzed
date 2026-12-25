@@ -23,8 +23,10 @@ import org.firstinspires.ftc.teamcode.config.Commands.Command.IntakeCommand;
 import org.firstinspires.ftc.teamcode.config.Commands.Command.SetShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.config.Commands.CommandGroups.OutputCommandGroup;
 import org.firstinspires.ftc.teamcode.config.Subsystem.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.config.Subsystem.LimeLightSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.config.Subsystem.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.config.Subsystem.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.config.pedro.Constants;
 import org.firstinspires.ftc.teamcode.config.util.telemetryManager;
 import org.firstinspires.ftc.teamcode.config.util.tools.constants;
@@ -38,7 +40,8 @@ public class Robot {
     public final ShooterSubsystem shooterSubsystem;
     public final IntakeSubsystem intakeSubsystem;
     public final TransferSubsystem transferSubsystem;
-
+    public final TurretSubsystem turretSubsystem;
+    public final LimeLightSubsystem limeLightSubsystem;
     private final Follower follower;
     private final Alliance alliance;
     private final List<LynxModule> allHubs;
@@ -68,7 +71,10 @@ public class Robot {
         shooterSubsystem = new ShooterSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         transferSubsystem = new TransferSubsystem(hardwareMap);
-        scheduler.registerSubsystem(shooterSubsystem, intakeSubsystem, transferSubsystem);
+        turretSubsystem = new TurretSubsystem(hardwareMap);
+        limeLightSubsystem = new LimeLightSubsystem(hardwareMap,alliance);
+        scheduler.registerSubsystem(shooterSubsystem, intakeSubsystem, transferSubsystem,
+                turretSubsystem,limeLightSubsystem);
     }
     public Robot(HardwareMap hardwareMap, Alliance alliance, Gamepad driver,
                  Gamepad operator, Telemetry telemetry) {
@@ -77,18 +83,6 @@ public class Robot {
         this.driver = new GamepadEx(driver);
         this.operator = new GamepadEx(operator);
         this.mode = modes.tele;
-
-        setState(statesOLD.MANUAL);
-    }
-    private void setState(statesOLD states) {
-        this.state = states;
-    }
-    public Follower getFollower() {
-        return follower;
-    }
-
-    public Alliance getAlliance() {
-        return alliance;
     }
 
     public void bulk() {
@@ -101,68 +95,18 @@ public class Robot {
     /** Teleop owns its scheduler loop; autonomous uses CommandOpMode's scheduler. */
     public void tPeriodic() {
         bulk();
-        drive();
+
+        follower.manual(ManualDrive.fieldCentric(
+                driver.getLeftY(), -driver.getLeftX(),-driver.getRightX(),
+                follower.pose().heading()));
+        follower.update();
+
         scheduler.run();
+
         telemetryManager.updateTelemetry(targTelem,alliance,follower.pose().x(),
                 follower.pose().y(), follower.pose().heading(), shooterSubsystem.getVelocity(),  shooterSubsystem.getTarget());
     }//end of tPeriodic
 
-    // adding a auto lock with odom,later will introduce LL EKF fusion
-    public void drive(){
-
-        double rot = switch (state) {
-            case LOCKED -> turnTo();
-            case MANUAL -> -driver.getRightX();
-        };
-
-        follower.manual(ManualDrive.fieldCentric(
-                driver.getLeftY(), -driver.getLeftX(),rot,
-                follower.pose().heading()));
-        follower.update();
-    }
-
-    public double turnTo(){
-        //fetch odoedemtry
-        double targ;
-        double heading = Math.toDegrees(follower.pose().heading());
-        double x = follower.pose().x() ;
-        double y = follower.pose().y();
-        boolean middleOver = y>71;
-        //error away from the hive
-        double eX =0;
-        double eY=0;
-
-
-        if(middleOver){ // handle cases when the robot crosses the field
-            //Audiance side
-            //if(!alliance.equals(Alliance.BLUE)){
-            //    eX = constants.BlueLeft[0] - x;
-            //    eY = constants.BlueLeft[1] - y;
-            //}else{
-                eX = constants.redLeft[0] - x;
-                eY = constants.redLeft[1] - y;
-            //}
-        }else{
-            //Opp Audiance side
-            //if(alliance.equals(Alliance.BLUE)){
-            //    eX = constants.BlueRight[0] - x;
-            //    eY = constants.BlueRight[1] - y;
-            //}else{
-                eX = constants.redRight[0] - x;
-                eY = constants.redRight[1] - y;
-            //}
-        }//end of opp audiance
-        targ = Math.toDegrees(Math.atan2(eY,eX));
-        targ = (targ < 0)? targ +360: targ; //normalize targeting angle
-        targTelem = targ;
-
-        if((heading > targ+1) || (heading < targ-1)){ // +/- 1 degree target tolerence
-            double power = constants.turnPD.calculate(heading, targ);
-            return Range.clip(power, -1.0, 1.0);// limit power to avoid edge cases
-        }//end of if
-
-        return 0;
-    }
     public void tele() {
 
         new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0)
@@ -207,23 +151,7 @@ public class Robot {
                         )
                 )
         );
-
-
-
-
-
-        driver.getGamepadButton(GamepadKeys.Button.A).whenActive(
-                new InstantCommand(() -> intakeSubsystem.run(-.2)
-                ));
-
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenActive(
-                new InstantCommand(() -> setState(statesOLD.LOCKED)),
-                new InstantCommand(() -> setState(statesOLD.MANUAL))
-        );
-
-
     }
-
 
     /** Call after cancelling commands so interrupted commands cannot restart motors. */
     public void stop() {

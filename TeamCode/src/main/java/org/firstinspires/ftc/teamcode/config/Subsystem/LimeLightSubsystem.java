@@ -6,6 +6,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.*;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.config.util.enums.Alliance;
@@ -13,11 +14,11 @@ import org.firstinspires.ftc.teamcode.config.util.enums.Pipeline;
 
 import java.util.List;
 
-public class LimeLightSubsystem {
+public class LimeLightSubsystem extends SubsystemBase {
     private final Limelight3A limelight;
     private final int alliance;
 
-    public  LimeLightSubsystem(HardwareMap hw, Alliance alliance) {
+    public  LimeLightSubsystem(HardwareMap hw, Alliance alliance){
         limelight = hw.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);
         this.alliance = alliance == Alliance.BLUE?0:1;

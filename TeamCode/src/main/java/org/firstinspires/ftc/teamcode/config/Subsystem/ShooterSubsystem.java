@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.config.util.tools.constants;
 public class ShooterSubsystem extends SubsystemBase {
 
     // Motor RPM; matches the 28 ticks/revolution used in rpmIncra.
-    public static final double TICKS_PER_REV = 28.0;
     private double target;
     private VoltageSensor voltSensor;
     private volatile double volts;
@@ -75,7 +74,7 @@ public class ShooterSubsystem extends SubsystemBase {
     public double getVelocity() {
         double currentTicks = shooter1.getTargetPosition();
         long dt = powerTimer.nanoseconds();
-        double vel =(dt > 0) ?((currentTicks - lastTicks) / dt)* (60.0 / TICKS_PER_REV): 0.0;
+        double vel =(dt > 0) ?((currentTicks - lastTicks) / dt)* (60.0 / constants.TICKS_PER_REV): 0.0;
         lastTicks = currentTicks;
         return vel;
     }
