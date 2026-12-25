@@ -34,8 +34,6 @@ import java.util.List;
 
 @Configurable
 public class Robot {
-    public static double turnP = 0.032;
-    public static double turnD = 0.000;
 
     public final ShooterSubsystem shooterSubsystem;
     public final IntakeSubsystem intakeSubsystem;
@@ -49,7 +47,7 @@ public class Robot {
     private final CommandScheduler scheduler = CommandScheduler.getInstance();
     private GamepadEx driver;
     private GamepadEx operator;
-    private final PDController turnPD = new PDController(turnP, turnD);
+    private final PDController turnPD = new PDController(constants.robotKP, constants.robotKD);
     private  double targTelem =0.0;
     private enum modes{auto,tele};
     private modes mode;
@@ -125,8 +123,6 @@ public class Robot {
     }
 
     public double turnTo(){
-        turnPD.setP(turnP);
-        turnPD.setD(turnD);
         //fetch odoedemtry
         double targ;
         double heading = Math.toDegrees(follower.pose().heading());
